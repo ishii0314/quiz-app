@@ -211,7 +211,7 @@ tr:hover td{background:#F3EFE3;}
 const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwXCOsEuVsxbvGQPJSp61mYuX8xWFN95rfrXt5HhOr_BHxx-aPwWVRHNh27bClpJDk5iA/exec';
 // =====================================================
 
-const DIFF_LABEL = {1:'★ 基本', 2:'◎ 標準', 3:'× 応用'};
+const DIFF_LABEL = {1:'★ 基本', 2:'◎ 応用', 3:'× 難問'};   // JOKYU_PATCH：生徒のアプリの呼び方にそろえた
 const DIFF_KEYS = [1, 2, 3];
 
 // 【2026-08-03変更】全生徒の履歴取得にも先生キーが必要になった（GAS側で要求）。
@@ -404,7 +404,7 @@ function renderAll(history){
     <div class="section">
       <h2><span class="section-label">ヒートマップ</span>科目 × 難易度 正答率</h2>
       <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">
-        ★基本：難易度1 / ◎標準：難易度2 / ×応用：難易度3　（色：<span style="color:var(--good);font-weight:700;">■</span> 70%以上 / <span style="color:var(--warn);font-weight:700;">■</span> 50〜69% / <span style="color:var(--danger);font-weight:700;">■</span> 50%未満）
+        ★基本：難易度1 / ◎応用：難易度2 / ×難問：難易度3　（色：<span style="color:var(--good);font-weight:700;">■</span> 70%以上 / <span style="color:var(--warn);font-weight:700;">■</span> 50〜69% / <span style="color:var(--danger);font-weight:700;">■</span> 50%未満）
       </p>
       ${heatSubjects.length === 0
         ? '<div class="empty">まだデータがありません</div>'

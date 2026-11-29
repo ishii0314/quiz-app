@@ -154,6 +154,10 @@ header.top .badge{
 .diff-chip[data-d="1"].on{background:var(--soft);border-color:var(--line);color:var(--muted);}
 .diff-chip[data-d="2"].on{background:var(--hover-soft);border-color:var(--teal);color:var(--teal);}
 .diff-chip[data-d="3"].on{background:#FBE4E5;border-color:var(--danger);color:#A72B32;}
+/* JOKYU_PATCH：難易度チップを4つにしたときの並び */
+.ui-shell #diffChips .diff-chip{flex-direction:column;justify-content:center;padding:8px 6px;min-width:0;}
+.ui-shell #diffChips .diff-chip small{margin-top:2px;}
+@media (max-width:640px){ .ui-shell #diffChips{flex-wrap:wrap;} .ui-shell #diffChips .diff-chip{flex:1 1 calc(50% - 4px);} }
 
 .kw-input{
   width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);
@@ -695,12 +699,10 @@ body{background:#f1f4f8;font-family:'Noto Sans JP',sans-serif;font-size:15px}
         </button>
       </div>
       <ul class="news-list">
-        <li><b>「応用」の問題が1,246問ふえました。</b>まぎらわしい選択肢の問題です。演習の「難易度」で「応用」を選んでください。今までの問題は「基本」です。</li>
-        <li><b>総合問題と介護過程の事例問題が解けます。</b>同じ事例の問題は、続けて出ます。</li>
-        <li><b>キーワードで問題をしぼれるようになりました。</b>演習の「キーワード」に、たとえば「認知症」と入れてください。</li>
-        <li><b>解説が見やすくなりました。</b>まちがえやすいところは「迷いどころ」に、おぼえることは最後の青いわくにまとめています。</li>
+        <li><b>「難問」が784問ふえました。</b>本試験と同じ言葉と形で問う問題（384問）と、制度・統計・からだのしくみなどを一歩深く問う問題（400問）です。演習の「難易度」で「難問」を選んでください。</li>
+        <li><b>まずは「応用」に慣れてから</b>挑戦するのがおすすめです。総合問題は、同じ事例の3問が続けて出ます。</li>
       </ul>
-      <div class="news-note">「応用」が0問のときは、1〜2分待つと新しい問題が届きます。これまでの記録はそのまま残っています。</div>
+      <div class="news-note">「難問」が0問のときは、1〜2分待つと新しい問題が届きます。これまでの記録はそのまま残っています。</div>
     </div>
 
     <!-- カルテ処方箋モード（QR ?name=&kw= から開いたときだけ表示） -->
@@ -1258,7 +1260,7 @@ async function fetchQuestionsWithRetry(quiet){
 }
 
 // KOUSIN_PATCH_2026_10_05：中級（応用）1246問を共通バンクに登録した日時。これより前の控えは早めに取り直す
-const QCACHE_REQUIRED_AFTER = Date.UTC(2026, 9, 5, 2, 53, 0);   // 2026-10-05 11:53（日本時間）＝登録の直後
+const QCACHE_REQUIRED_AFTER = Date.UTC(2026, 10, 30, 0, 40, 0);   // NANMON_PATCH：上級400問・本試験形384問を共通バンクに登録し終えた日時（2026-11-30T09:40+09:00）
 // 裏で取り直した問題を、開いている画面にその場で反映する（起動時と同じ作り直しをする。生徒の記録には触らない）
 function applyRefreshedQuestions_(list){
   try{
@@ -1286,7 +1288,7 @@ function showRefreshedNotice_(added){
   el.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;max-width:calc(100% - 32px);'
     + 'background:#1f6f4a;color:#fff;font-size:14px;line-height:1.6;padding:10px 16px;border-radius:10px;'
     + 'box-shadow:0 4px 16px rgba(0,0,0,.2);text-align:center;';
-  el.textContent = '新しい問題（応用）が届きました（' + added + '問）。演習の「難易度」で選べます。';
+  el.textContent = '新しい問題（難問）が届きました（' + added + '問）。演習の「難易度」で選べます。';   // JOKYU_PATCH
   document.body.appendChild(el);
   setTimeout(() => { el.remove(); }, 8000);
 }
@@ -1342,7 +1344,7 @@ let state = {
   keyword: '',
   showChoices: true,
   shuffle: true,          // 選択肢の並び順（問題の並び順ではない）
-  difficulty: 'all',      // 難易度えらび（2026-09-09追加）'all' | '1'（基本） | '2'（応用）
+  difficulty: 'all',      // 難易度えらび（2026-09-09追加）'all' | '1'（基本） | '2'（応用） | '3'（難問・JOKYU_PATCH）
   unsolvedOnly: true,     // まだ正解していない問題だけ出す（2026-09-03追加）
   ordered: true,          // 科目→ID順に出す。OFFでランダム（2026-09-03追加）
   count: 10,
@@ -1380,10 +1382,13 @@ const DIFF_DEFS = [
   { v:'all', d:'',  label:'すべて',  sub:'ぜんぶから出す' },
   { v:'1',   d:'1', label:'基本',    sub:'まずはここから' },
   { v:'2',   d:'2', label:'応用',    sub:'まぎらわしい問題' },
+  { v:'3',   d:'3', label:'難問',    sub:'いちばん難しい' },   // JOKYU_PATCH・NANMON_PATCH
 ];
 
 function qLevel(q){
   const src = q.source || '';
+  if(src.indexOf('上級') >= 0) return 3;   // JOKYU_PATCH：上級（類題1）→ 3（難問）。「類題」も含むので中級・基本より先に見る
+  if(src.indexOf('本試験形') >= 0) return 3;   // NANMON_PATCH_2026_11_28：本試験形（類題1）→ 3（難問）。同じく中級・基本より先に見る
   if(src.indexOf('中級') >= 0) return 2;
   if(src.indexOf('類題') >= 0) return 1;
   return 0;
@@ -1400,7 +1405,7 @@ function levelCount(v){
 function loadDifficulty(){
   try{
     const v = localStorage.getItem(DIFF_KEY);
-    if(v === 'all' || v === '1' || v === '2') state.difficulty = v;
+    if(v === 'all' || v === '1' || v === '2' || v === '3') state.difficulty = v;
   }catch(e){ /* 読めなくても既定値で動く */ }
 }
 function saveDifficulty(){
@@ -1430,10 +1435,12 @@ function renderDifficultyChips(){
   const note = document.getElementById('diffNote');
   if(note){
     note.textContent = state.difficulty === 'all'
-      ? '基本と応用の両方から出します。'
+      ? '基本・応用・難問のすべてから出します。'
       : (state.difficulty === '1'
           ? '選択肢がはっきり分かれる問題です。基礎を固めるときはこちら。'
-          : '選択肢どうしが似ていて、知識がないと選べない問題です。');
+          : (state.difficulty === '2'
+              ? '選択肢どうしが似ていて、知識がないと選べない問題です。'
+              : '本試験と同じ言葉と形で問う問題と、制度・統計・しくみを一歩深く問う問題です。応用に慣れてから挑戦してください。'));   // JOKYU_PATCH・NANMON_PATCH
   }
 }
 
@@ -3768,7 +3775,7 @@ if(rxClearBtnEl){
    キーには「どのお知らせまで見たか」を入れる。次に機能を足したときは
    NEWS_ID を新しい日付に変えれば、また1度だけ出るようになる。            */
 const NEWS_KEY = 'quizAppNewsSeen_v1';
-const NEWS_ID  = '2026-10-05';   // NEWS_PATCH_2026_10_05：応用の問題などのお知らせ（前のお知らせを閉じた人にも1回出る）
+const NEWS_ID  = '2026-11-30';   // NANMON_PATCH：難問のお知らせ（前のお知らせを閉じた人にも1回出る）
 
 function maybeShowNews(){
   const card = document.getElementById('newsCard');
