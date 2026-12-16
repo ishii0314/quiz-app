@@ -1389,6 +1389,7 @@ function qLevel(q){
   const src = q.source || '';
   if(src.indexOf('上級') >= 0) return 3;   // JOKYU_PATCH：上級（類題1）→ 3（難問）。「類題」も含むので中級・基本より先に見る
   if(src.indexOf('本試験形') >= 0) return 3;   // NANMON_PATCH_2026_11_28：本試験形（類題1）→ 3（難問）。同じく中級・基本より先に見る
+  if(src.indexOf('類似問題') >= 0) return 3;   // RUIJI_PATCH_2026_12_15：類似問題（類題1）→ 3（難問）。「類題」も含むので中級・基本より先に見る
   if(src.indexOf('中級') >= 0) return 2;
   if(src.indexOf('類題') >= 0) return 1;
   return 0;
