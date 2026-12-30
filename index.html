@@ -374,6 +374,27 @@ details.prog-break[open]>summary::before{content:"\25BE";}
   background:#fff;border:1px solid var(--line);
   border-radius:var(--r-sm);padding:11px 13px;margin-bottom:8px;font-size:12.5px;line-height:1.6;
 }
+/* MOGI_2026_12_30 */
+.ui-shell #screen-mockstart,.ui-shell #screen-mock{max-width:850px;margin:12px auto;}
+.mock-opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:50px;padding:10px 14px;margin-bottom:8px;border:1.5px solid var(--line);border-radius:var(--r-md);background:#fff;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer;}
+.mock-opt[aria-pressed="true"]{border-color:#005A9C;background:#EAF1F8;font-weight:700;}
+.mock-row{display:flex;gap:8px;}
+.mock-row>*{flex:1;margin-top:0!important;}
+.mock-head{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;gap:10px;background:var(--paper);padding:10px 2px;font-weight:700;font-size:15px;}
+.mock-head .late{color:var(--danger);}
+.ui-shell #mockChoices .choice{padding-right:16px;}
+.ui-shell #mockChoices .choice.selected{border-color:#005A9C;background:#EAF1F8;}
+.mock-flag{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;cursor:pointer;}
+.mock-flag input{width:20px;height:20px;accent-color:var(--accent);}
+.mock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin:10px 0 14px;}
+.mock-grid button{height:40px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;}
+.mock-grid .done{background:#005A9C;border-color:#005A9C;color:#fff;}
+.mock-grid .flag{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent);}
+.mock-grid .now{outline:3px solid var(--teal-deep);outline-offset:4px;}
+.move-code{width:100%;min-height:92px;padding:10px;border:1px solid var(--line);border-radius:var(--r-sm);font:12px/1.5 monospace;word-break:break-all;margin-bottom:8px;}
+#moveFile{display:block;width:100%;max-width:100%;margin:4px 0 8px;font-size:12px;}
+.ui-shell .ui-settings .btn{white-space:normal;}
+.move-msg{font-size:13px;line-height:1.7;margin:8px 0;}
 /* KAIZEN_2026_12_30 */
 .ui-shell #answerBtn:disabled{background:#D5DDE6;color:#4F5F70;}
 .exit-box{flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin:4px 0 14px;}
@@ -714,6 +735,8 @@ body{background:#f1f4f8;font-family:'Noto Sans JP',sans-serif;font-size:15px}
         </button>
       </div>
       <ul class="news-list">
+        <li><b>本試験と同じ問題数と時間で、パートごとに解けます。</b>「演習」の「本試験の形で解く」から始めてください。</li>
+        <li><b>機種を変えるとき、正解した記録などを移せます。</b>「設定」の「機種を変えるとき」にあります。</li>
         <li><b>「今日の分」が、全科目から出るようになりました。</b>本試験と同じくらいの割合で科目がまざります。選んだ難易度も効きます。</li>
         <li><b>間違えた問題を、あとで解き直せます。</b>ホームの「間違えた問題」から始めてください。これから間違えた問題がたまります。</li>
         <li><b>途中でやめても、解いた分が記録されます。</b></li>
@@ -754,6 +777,13 @@ body{background:#f1f4f8;font-family:'Noto Sans JP',sans-serif;font-size:15px}
     </div>
 
     <div class="section-head">演習（問題を解く）</div>
+
+    <div class="chart-card" id="mockEntry">
+      <div class="tab-label">模擬演習</div>
+      <h3>本試験の形で解く</h3>
+      <div class="hint" style="margin-top:0;margin-bottom:12px;">パートごとに、本試験と同じ問題数と時間で解きます。</div>
+      <button type="button" class="btn btn-secondary" id="mockEntryBtn" style="margin-top:0;">模擬演習を選ぶ</button>
+    </div>
 
     <div class="chart-card" id="partCard">
       <div class="tab-label">パート</div>
@@ -982,6 +1012,62 @@ body{background:#f1f4f8;font-family:'Noto Sans JP',sans-serif;font-size:15px}
     </div>
   </section>
 
+  <!-- ============ 模擬演習（2026-12-30） ============ -->
+  <section class="screen" id="screen-mockstart">
+    <div class="chart-card" id="mockResumeCard" style="display:none;">
+      <div class="tab-label">途中の模擬演習</div>
+      <h3 id="mockResumeText"></h3>
+      <button type="button" class="btn btn-primary" id="mockResumeBtn">続きから解く</button>
+      <button type="button" class="btn btn-ghost" id="mockDropBtn">この回をやめる</button>
+      <div class="exit-box" id="mockDropBox" style="display:none;margin-top:12px;">
+        <b>この回の答えを消します。</b><p>記録には残りません。元に戻せません。</p>
+        <button type="button" class="btn btn-primary" id="mockDropYes">消してやめる</button>
+        <button type="button" class="btn btn-secondary" id="mockDropNo">消さない</button>
+      </div>
+    </div>
+    <div class="chart-card" id="mockNewCard">
+      <div class="tab-label">模擬演習</div>
+      <h3>本試験の形で解く</h3>
+      <div id="mockParts"></div>
+      <p class="hint">途中では正誤が出ません。終わったら、まとめて採点します。アプリを閉じても続きから解けますが、時計は進みます。</p>
+      <div class="tab-label" style="margin:14px 0 6px;">時間</div>
+      <div class="mock-row" id="mockTimes"></div>
+      <p class="hint">1.5倍は、ふりがな付きの問題用紙などを希望した人の時間です。</p>
+      <button type="button" class="btn btn-primary" id="mockStartBtn"></button>
+      <p class="hint">問題は類題から選びます。難しさは本試験に近づけていますが、同じではありません。</p>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-mock">
+    <div class="mock-head"><span id="mockPos"></span><span id="mockClock" role="timer"></span></div>
+    <div class="exit-box" id="mockTimeUp" style="display:none;">
+      <b>時間になりました。</b><p>ここで採点するか、続けて最後まで解くかを選んでください。</p>
+      <button type="button" class="btn btn-primary" id="mockTimeUpGrade">採点へ進む</button>
+      <button type="button" class="btn btn-secondary" id="mockTimeUpGo">続けて解く</button>
+    </div>
+    <div class="q-card">
+      <div class="q-meta"><div class="q-subject" id="mockSubject"></div></div>
+      <div class="q-text" id="mockQ"></div>
+      <div id="mockChoices"></div>
+      <label class="mock-flag"><input type="checkbox" id="mockFlag">あとで見直す</label>
+      <div class="mock-row">
+        <button type="button" class="btn btn-secondary" id="mockPrev">前へ</button>
+        <button type="button" class="btn btn-primary" id="mockNext">次へ</button>
+      </div>
+    </div>
+    <div class="chart-card" id="mockListCard" style="margin-top:16px;">
+      <div class="tab-label">問題の一覧</div>
+      <div class="hint" style="margin-top:0;">青は解答済み、赤い枠は「あとで見直す」です。</div>
+      <div class="mock-grid" id="mockGrid"></div>
+      <button type="button" class="btn btn-secondary" id="mockGradeBtn" style="margin-top:0;"></button>
+      <div class="exit-box" id="mockGradeBox" style="display:none;margin-top:12px;">
+        <b id="mockGradeText"></b><p>採点すると、答えは変えられません。</p>
+        <button type="button" class="btn btn-primary" id="mockGradeYes">採点する</button>
+        <button type="button" class="btn btn-secondary" id="mockGradeNo">まだ解く</button>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ 結果画面 ============ -->
   <section class="screen" id="screen-result">
     <div class="chart-card">
@@ -991,6 +1077,13 @@ body{background:#f1f4f8;font-family:'Noto Sans JP',sans-serif;font-size:15px}
         <div class="label">正答率 <span id="resultPct">0%</span></div>
       </div>
       <div class="result-bars" id="resultBars"></div>
+    </div>
+
+    <div class="chart-card" id="mockResultCard" style="display:none;">
+      <div class="tab-label">模擬演習</div>
+      <h3 id="mockResultHead"></h3>
+      <p class="hint" id="mockResultNote"></p>
+      <div class="result-bars" id="mockResultPast"></div>
     </div>
 
     <div class="chart-card" id="wrongCard" style="display:none;">
@@ -1116,6 +1209,23 @@ body{background:#f1f4f8;font-family:'Noto Sans JP',sans-serif;font-size:15px}
       <button id="myTermsClearNo" style="background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);padding:5px 12px;font-size:11.5px;cursor:pointer;">やめる</button>
     </div>
   </section>
+
+  <div id="moveBody">
+    <p class="hint">正解済み・間違えた問題・マイカード・暗記カードの「覚えた」を、新しい機種へ移します。演習の履歴は、新しい機種で同じ記録名を入れると戻ります。</p>
+    <h3>前の機種で</h3>
+    <button type="button" class="btn btn-secondary" id="moveMakeBtn">引き継ぎコードを作る</button>
+    <div id="moveOut" style="display:none;margin-top:10px;">
+      <textarea class="move-code" id="moveCode" readonly aria-label="引き継ぎコード"></textarea>
+      <div class="mock-row"><button type="button" class="btn btn-primary" id="moveCopyBtn">コピーする</button><button type="button" class="btn btn-secondary" id="moveSaveBtn">ファイルに保存</button></div>
+      <p class="move-msg" id="moveOutMsg" role="status"></p>
+    </div>
+    <h3 style="margin-top:20px;">新しい機種で</h3>
+    <textarea class="move-code" id="moveIn" aria-label="引き継ぎコードを貼り付ける" placeholder="ここに引き継ぎコードを貼り付ける"></textarea>
+    <label class="hint" style="display:block;">ファイルから入れる <input type="file" id="moveFile" accept=".txt,text/plain"></label>
+    <button type="button" class="btn btn-secondary" id="moveCheckBtn">内容を確かめる</button>
+    <p class="move-msg" id="moveInMsg" role="status"></p>
+    <button type="button" class="btn btn-primary" id="moveAddBtn" style="display:none;">この内容を足す</button>
+  </div>
 
   <footer class="tip">介護福祉士国試模擬・共通問題バンクより自動出題　|　演習履歴は記録名ごとに保存されます　|　暗記カードの進み具合はこの端末の中だけに保存されます</footer>
 </div>
@@ -2485,16 +2595,399 @@ function pickDaily(pool, n){
 // 演習を始める共通の入口
 function startQuiz_(list){
   if(!list.length) return;
-  state.quiz = list;
-  state.idx = 0;
-  state.correct = 0;
-  state.results = [];
+  startRunState_(list);
+  state.mockInfo = null;
+  showScreen('quiz');
+  renderQuestion();
+}
+
+/* ============ MOGI_2026_12_30：パート別の模擬演習 ============
+   問題数は本試験の科目別の数（EXAM_WEIGHTS）。時間は試験センターの第39回の案内（各パートのみを受験する人の時間）。
+   解いている途中の答えは記録名ごとに端末へ残す。採点したときだけ、今までと同じ形で1回分の記録を送る。 */
+const MOCK_RUN_KEY = 'quizAppMockRun_v1';          // { 記録名: 途中の1回 }
+const MOCK_RESULTS_KEY = 'quizAppMockResults_v1';  // { 記録名: [過去の点数…10回まで] }
+const MOCK_MINUTES = { A: [105, 160], B: [75, 115], C: [40, 60] };   // [通常, 1.5倍]
+const MOCK_LEVEL_MIX = { 1: 4, 2: 4, 3: 2 };       // 平均1.8（本試験の判定1.7〜1.9に合わせる）
+const mockUi = { part: 'A', long: 0, run: null, items: [], timer: null };
+
+function readObj_(key){
+  try{
+    const o = JSON.parse(localStorage.getItem(key) || '{}');
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }catch(e){ return {}; }
+}
+function writeObj_(key, o){ try{ localStorage.setItem(key, JSON.stringify(o)); }catch(e){} }
+function mockPart(key){ return PARTS.find(p => p.key === key); }
+function mockCount(key){ return mockPart(key).subjects.reduce((a, s) => a + EXAM_WEIGHTS[s], 0); }
+
+function pickMock(key){
+  const out = [];
+  mockPart(key).subjects.forEach(s => {
+    const n = EXAM_WEIGHTS[s];
+    let units = shuffleArr(buildSogoUnits(ALL_Q.filter(q => q.subject === s)));
+    if(s === '総合問題') units = units.filter(u => u.length === 3);   // 本試験と同じく4事例×3問
+    const byLv = {};
+    units.forEach(u => { const lv = qLevel(u[0]); (byLv[lv] || (byLv[lv] = [])).push(u); });
+    // 難問は、本試験と同じ言葉と形で問う「本試験形」を先に使う
+    if(byLv[3]) byLv[3].sort((a, b) => (b[0].source.includes('本試験形') ? 1 : 0) - (a[0].source.includes('本試験形') ? 1 : 0));
+    let size = 0;
+    while(size < n){
+      const lvs = Object.keys(byLv).filter(lv => byLv[lv].some(u => size + u.length <= n));
+      if(!lvs.length) break;
+      const list = byLv[weightedPick(lvs, lv => MOCK_LEVEL_MIX[lv] || 1)];
+      const u = list.splice(list.findIndex(x => size + x.length <= n), 1)[0];
+      out.push(...u); size += u.length;
+    }
+  });
+  return out;
+}
+
+// 途中の1回を読む。配信されなくなった問題があれば、その問だけ外す
+function loadMock(){
+  const run = readObj_(MOCK_RUN_KEY)[getStudentId()];
+  mockUi.run = null; mockUi.items = [];
+  if(!run || !Array.isArray(run.items)) return null;
+  const byId = new Map(ALL_Q.map(q => [q.id, q]));
+  run.items = run.items.filter(it => byId.has(it.id) && it.order.length === byId.get(it.id).choices.length);
+  if(!run.items.length || !mockPart(run.part)) return null;
+  run.idx = Math.min(run.idx || 0, run.items.length - 1);
+  mockUi.run = run;
+  mockUi.items = run.items.map(it => byId.get(it.id));
+  return run;
+}
+function saveMock(){
+  const o = readObj_(MOCK_RUN_KEY), run = mockUi.run;
+  if(!run) return;
+  o[run.sid] = run;
+  writeObj_(MOCK_RUN_KEY, o);
+}
+function dropMock(){
+  const o = readObj_(MOCK_RUN_KEY);
+  delete o[mockUi.run ? mockUi.run.sid : getStudentId()];
+  writeObj_(MOCK_RUN_KEY, o);
+  mockUi.run = null; mockUi.items = [];
+  stopMockClock();
+}
+function mockLeft(){ return mockUi.run.startedAt + mockUi.run.minutes * 60000 - Date.now(); }
+function clockText(ms){
+  const t = Math.floor(Math.abs(ms) / 1000);
+  return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+}
+function stopMockClock(){ if(mockUi.timer){ clearInterval(mockUi.timer); mockUi.timer = null; } }
+
+function renderMockEntry(){
+  if(!document.getElementById('screen-mock').classList.contains('active')) loadMock();
+  const run = mockUi.run;
+  document.getElementById('mockEntryBtn').textContent = run ? mockPart(run.part).label + 'の続きを解く' : '模擬演習を選ぶ';
+}
+function openMockStart(){
+  stopMockClock();
+  const run = loadMock();
+  document.getElementById('mockResumeCard').style.display = run ? 'block' : 'none';
+  document.getElementById('mockNewCard').style.display = run ? 'none' : 'block';
+  document.getElementById('mockDropBox').style.display = 'none';
+  if(run){
+    const left = mockLeft();
+    document.getElementById('mockResumeText').textContent = mockPart(run.part).label + '　' + run.items.filter(it => it.ans).length + ' / ' + run.items.length + '問　'
+      + (left > 0 ? '残り' + Math.ceil(left / 60000) + '分' : '時間切れ');
+  }
+  renderMockOptions();
+  showScreen('mockstart');
+}
+function renderMockOptions(){
+  const opt = (on, html, fn) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mock-opt'; b.innerHTML = html;
+    b.setAttribute('aria-pressed', String(on));
+    b.onclick = () => { fn(); renderMockOptions(); };
+    return b;
+  };
+  document.getElementById('mockParts').replaceChildren(...PARTS.map(p => opt(mockUi.part === p.key,
+    '<span>' + p.label + '</span><span>' + mockCount(p.key) + '問・' + MOCK_MINUTES[p.key][mockUi.long] + '分</span>', () => { mockUi.part = p.key; })));
+  document.getElementById('mockTimes').replaceChildren(...['通常', '1.5倍'].map((t, i) => opt(mockUi.long === i, '<span>' + t + '</span>', () => { mockUi.long = i; })));
+  document.getElementById('mockStartBtn').textContent = mockPart(mockUi.part).label + 'を始める';
+}
+function startMock(){
+  const qs = pickMock(mockUi.part);
+  if(!qs.length) return;
+  mockUi.items = qs;
+  mockUi.run = {
+    sid: getStudentId(), part: mockUi.part, minutes: MOCK_MINUTES[mockUi.part][mockUi.long], startedAt: Date.now(), idx: 0, told: false,
+    items: qs.map(q => { const o = q.choices.map((c, i) => i + 1); return { id: q.id, order: state.shuffle ? shuffleArr(o) : o, ans: null, flag: false }; })
+  };
+  saveMock();
+  openMock();
+}
+function openMock(){
+  document.getElementById('mockTimeUp').style.display = 'none';
+  showScreen('mock');
+  renderMock();
+  stopMockClock();
+  mockUi.timer = setInterval(tickMock, 1000);
+  tickMock();
+}
+function tickMock(){
+  // ほかの画面に移ったら止める（時計そのものは開始時刻から計算するので進む）
+  if(!mockUi.run || !document.getElementById('screen-mock').classList.contains('active')){ stopMockClock(); return; }
+  const left = mockLeft(), el = document.getElementById('mockClock');
+  el.textContent = (left > 0 ? '残り ' : '時間を過ぎました ') + clockText(left);
+  el.classList.toggle('late', left <= 0);
+  if(left <= 0 && !mockUi.run.told){
+    mockUi.run.told = true;
+    saveMock();
+    const box = document.getElementById('mockTimeUp');
+    box.style.display = 'flex';
+    box.scrollIntoView({ block: 'center' });
+  }
+}
+function renderMock(){
+  const run = mockUi.run, it = run.items[run.idx], q = mockUi.items[run.idx];
+  document.getElementById('mockPos').textContent = mockPart(run.part).label + '　' + (run.idx + 1) + ' / ' + run.items.length + '問';
+  const lb = sogoLabel(q);
+  document.getElementById('mockSubject').textContent = lb ? q.subject + '　' + lb : q.subject;
+  document.getElementById('mockQ').innerHTML = rubyize(q.question);
+  document.getElementById('mockChoices').replaceChildren(...it.order.map((orig, pos) => {
+    const div = document.createElement('div');
+    div.className = 'choice' + (it.ans === orig ? ' selected' : '');
+    div.dataset.orig = orig;
+    div.setAttribute('role', 'button');
+    div.tabIndex = 0;
+    div.innerHTML = '<div class="num">' + (pos + 1) + '</div><div class="ctext">' + rubyize(q.choices[orig - 1]) + '</div>';
+    div.onclick = () => {
+      it.ans = orig;
+      saveMock();
+      [...div.parentNode.children].forEach(c => c.classList.toggle('selected', c === div));
+      renderMockList();
+    };
+    div.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); div.click(); } };
+    return div;
+  }));
+  document.getElementById('mockFlag').checked = it.flag;
+  document.getElementById('mockPrev').disabled = run.idx === 0;
+  document.getElementById('mockNext').textContent = run.idx + 1 < run.items.length ? '次へ' : '一覧を見る';
+  document.getElementById('mockGradeBox').style.display = 'none';
+  renderMockList();
+}
+function renderMockList(){
+  const run = mockUi.run;
+  document.getElementById('mockGrid').replaceChildren(...run.items.map((it, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = i + 1;
+    b.className = [it.ans ? 'done' : '', it.flag ? 'flag' : '', i === run.idx ? 'now' : ''].join(' ').trim();
+    b.setAttribute('aria-label', '問' + (i + 1) + (it.ans ? '　解答済み' : '　未解答') + (it.flag ? '　あとで見直す' : ''));
+    b.onclick = () => goMock(i);
+    return b;
+  }));
+  const rest = run.items.filter(it => !it.ans).length;
+  const btn = document.getElementById('mockGradeBtn');
+  btn.textContent = rest ? '採点する（未解答 ' + rest + '問）' : '採点する';
+  btn.disabled = rest === run.items.length;
+}
+function goMock(i){
+  mockUi.run.idx = i;
+  saveMock();
+  renderMock();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function askGrade(){
+  const rest = mockUi.run.items.filter(it => !it.ans).length;
+  if(rest === mockUi.run.items.length) return;
+  document.getElementById('mockGradeText').textContent = rest ? '未解答が' + rest + '問あります。不正解として数えます。' : '全部の問題に答えました。';
+  const box = document.getElementById('mockGradeBox');
+  box.style.display = 'flex';
+  box.scrollIntoView({ block: 'center' });
+}
+function gradeMock(){
+  const run = mockUi.run;
+  if(!run) return;
+  const over = -mockLeft(), used = Date.now() - run.startedAt;
+  startRunState_(mockUi.items);
+  state.history = run.items.map((it, i) => ({ correct: it.ans === mockUi.items[i].answer, selected: it.ans, order: it.order }));
+  mockUi.items.forEach((q, i) => {
+    if(state.history[i].correct) markSolved(q.id);
+    noteAnswer(q.id, state.history[i].correct);
+  });
+  const all = readObj_(MOCK_RESULTS_KEY), past = Array.isArray(all[run.sid]) ? all[run.sid] : [];
+  past.push({ at: Date.now(), part: run.part, c: state.history.filter(h => h.correct).length, t: run.items.length, over: over > 0 });
+  all[run.sid] = past.slice(-10);
+  writeObj_(MOCK_RESULTS_KEY, all);
+  state.mockInfo = { part: run.part, minutes: run.minutes, used, over, past: all[run.sid] };
+  dropMock();
+  showResult();   // 記録の送信も、いつもの演習と同じところを通る
+}
+function renderMockResult(){
+  const card = document.getElementById('mockResultCard'), info = state.mockInfo;
+  card.style.display = info ? 'block' : 'none';
+  if(!info) return;
+  document.getElementById('mockResultHead').textContent = mockPart(info.part).label + 'の結果';
+  document.getElementById('mockResultNote').textContent = (info.over > 0
+    ? '時間（' + info.minutes + '分）を過ぎてから採点しました。'
+    : info.minutes + '分のうち、' + Math.max(1, Math.ceil(info.used / 60000)) + '分で終わりました。')
+    + '合格点は毎回変わるので、合格・不合格は出していません。';
+  document.getElementById('mockResultPast').innerHTML = info.past.map(p => {
+    const d = new Date(p.at), pct = Math.round(p.c / p.t * 100);
+    return '<div class="rbar-row"><div class="name">' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + escHtml(p.part) + '（' + p.c + '/' + p.t + '）</div><div class="rbar-track"><div class="rbar-fill" style="width:' + pct + '%"></div></div><div class="pct">' + pct + '%</div></div>';
+  }).join('');
+}
+// 1回分の状態を作り直す（途中経過の送信の仕組みが使う項目をそろえる）
+function startRunState_(list){
+  state.quiz = list; state.idx = 0; state.correct = 0; state.results = [];
   state.history = new Array(list.length).fill(null);
   state.runId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   state.runWritten = false;
   state.sentIdx = new Set();
-  showScreen('quiz');
-  renderQuestion();
+}
+{
+  const on = (id, fn) => { document.getElementById(id).onclick = fn; };
+  on('mockEntryBtn', openMockStart);
+  on('mockStartBtn', startMock);
+  on('mockResumeBtn', () => { if(loadMock()) openMock(); else openMockStart(); });
+  on('mockDropBtn', () => { document.getElementById('mockDropBox').style.display = 'flex'; });
+  on('mockDropNo', () => { document.getElementById('mockDropBox').style.display = 'none'; });
+  on('mockDropYes', () => { dropMock(); openMockStart(); });
+  on('mockPrev', () => { if(mockUi.run.idx > 0) goMock(mockUi.run.idx - 1); });
+  on('mockNext', () => {
+    if(mockUi.run.idx + 1 < mockUi.run.items.length) goMock(mockUi.run.idx + 1);
+    else document.getElementById('mockListCard').scrollIntoView({ block: 'start' });
+  });
+  document.getElementById('mockFlag').onchange = e => { mockUi.run.items[mockUi.run.idx].flag = e.target.checked; saveMock(); renderMockList(); };
+  on('mockGradeBtn', askGrade);
+  on('mockGradeNo', () => { document.getElementById('mockGradeBox').style.display = 'none'; });
+  on('mockGradeYes', gradeMock);
+  on('mockTimeUpGo', () => { document.getElementById('mockTimeUp').style.display = 'none'; });
+  on('mockTimeUpGrade', () => {
+    document.getElementById('mockTimeUp').style.display = 'none';
+    if(mockUi.run.items.some(it => it.ans)) askGrade();
+  });
+}
+
+/* ============ MOGI_2026_12_30：引き継ぎコード ============
+   端末の中だけにある記録を、短い文字列にして別の機種へ移す。サーバーは使わない。氏名・記録名は入れない。
+   問題IDと用語は26ビットの指紋にし、小さい順に並べた差を詰めて書く（ライス符号）。末尾に検査用の32ビットを付ける。 */
+const MOVE_HEAD = 'TSUMI1-';
+const MOVE_BITS = 26;
+function hash32(str){
+  let x = 2166136261;
+  for(const b of new TextEncoder().encode(str)){ x ^= b; x = Math.imul(x, 16777619); }
+  x ^= x >>> 16; x = Math.imul(x, 0x45d9f3b); x ^= x >>> 15;
+  return x >>> 0;
+}
+const moveMark = str => hash32(str) >>> (32 - MOVE_BITS);
+function packLists(lists){
+  const bits = [];
+  const put = (v, n) => { for(let i = n - 1; i >= 0; i--) bits.push(Math.floor(v / 2 ** i) % 2); };
+  lists.forEach(list => {
+    const a = [...new Set(list.map(moveMark))].sort((x, y) => x - y);
+    const k = a.length ? Math.max(0, Math.floor(Math.log2(2 ** MOVE_BITS / a.length))) : 0;
+    put(a.length, 16); put(k, 5);
+    let prev = 0;
+    a.forEach(v => {
+      const d = v - prev; prev = v;
+      for(let q = Math.floor(d / 2 ** k); q > 0; q--) bits.push(1);
+      bits.push(0);
+      put(d % 2 ** k, k);
+    });
+  });
+  while(bits.length % 8) bits.push(0);
+  let str = '';
+  for(let i = 0; i < bits.length; i += 8) str += String.fromCharCode(parseInt(bits.slice(i, i + 8).join(''), 2));
+  return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unpackLists(body, count){
+  const bin = atob(body.replace(/-/g, '+').replace(/_/g, '/'));
+  let p = 0;
+  const bit = () => {
+    if(p >= bin.length * 8) throw new Error('short');
+    const b = (bin.charCodeAt(p >> 3) >> (7 - (p & 7))) & 1; p++; return b;
+  };
+  const get = n => { let v = 0; while(n-- > 0) v = v * 2 + bit(); return v; };
+  return Array.from({ length: count }, () => {
+    const n = get(16), k = get(5), set = new Set();
+    let prev = 0;
+    for(let i = 0; i < n; i++){
+      let q = 0; while(bit()) q++;
+      prev += q * 2 ** k + get(k);
+      set.add(prev);
+    }
+    return set;
+  });
+}
+function makeMoveCode(){
+  const wb = loadWbProgress();
+  const body = packLists([[...SOLVED], Object.keys(WRONG), loadMyTerms(),
+    Object.keys(wb).filter(t => wb[t] === 'known'), Object.keys(wb).filter(t => wb[t] === 'unsure')]);
+  return MOVE_HEAD + body + '.' + hash32(body).toString(36);
+}
+// コードを読み、この端末にまだ無いものだけを返す。壊れていれば null
+function readMoveCode(text){
+  const m = String(text).replace(/\s+/g, '').match(/TSUMI1-([A-Za-z0-9_-]+)\.([a-z0-9]+)/);
+  if(!m || hash32(m[1]).toString(36) !== m[2]) return null;
+  try{
+    const [solved, wrong, my, known, unsure] = unpackLists(m[1], 5);
+    const wb = loadWbProgress(), mine = new Set(loadMyTerms()), terms = TERM_CARDS.map(c => c.term);
+    const has = (set, v) => set.has(moveMark(v));
+    return {
+      solved: ALL_Q.filter(q => has(solved, q.id) && !SOLVED.has(q.id)).map(q => q.id),
+      wrong: ALL_Q.filter(q => has(wrong, q.id) && !WRONG[q.id]).map(q => q.id),
+      my: terms.filter(t => has(my, t) && !mine.has(t)),
+      known: terms.filter(t => has(known, t) && !wb[t]),
+      unsure: terms.filter(t => has(unsure, t) && !wb[t])
+    };
+  }catch(e){ return null; }
+}
+function addMoved(d){
+  d.solved.forEach(id => SOLVED.add(id)); saveSolved();
+  d.wrong.forEach(id => { WRONG[id] = { n: 1, at: Date.now() }; }); saveWrong();
+  if(d.my.length) saveMyTerms(loadMyTerms().concat(d.my));
+  const wb = loadWbProgress();
+  d.known.forEach(t => { wb[t] = 'known'; });
+  d.unsure.forEach(t => { wb[t] = 'unsure'; });
+  saveWbProgress(wb);
+  updateMatchCount();
+  renderWordbookHome();
+  renderWrongHome();
+}
+{
+  const $id = id => document.getElementById(id);
+  let ready = null;
+  const check = () => {
+    ready = readMoveCode($id('moveIn').value);
+    const n = ready ? Object.values(ready).reduce((a, l) => a + l.length, 0) : 0;
+    $id('moveInMsg').textContent = !ready ? 'コードを読めませんでした。最後まで貼り付けられているか確かめてください。'
+      : !n ? 'このコードの内容は、もう入っています。'
+      : '正解済み ' + ready.solved.length + '問・間違えた問題 ' + ready.wrong.length + '問・マイカード ' + ready.my.length + '枚・暗記カードの記録 '
+        + (ready.known.length + ready.unsure.length) + '枚を足します。今ある記録は消えません。';
+    $id('moveAddBtn').style.display = n ? 'block' : 'none';
+  };
+  $id('moveMakeBtn').onclick = () => {
+    $id('moveCode').value = makeMoveCode();
+    $id('moveOut').style.display = 'block';
+    $id('moveOutMsg').textContent = 'コピーして自分あてに送るか、ファイルに保存してください。';
+  };
+  $id('moveCopyBtn').onclick = async () => {
+    let done = false;
+    try{ await navigator.clipboard.writeText($id('moveCode').value); done = true; }
+    catch(e){ $id('moveCode').select(); try{ done = document.execCommand('copy'); }catch(e2){} }
+    $id('moveOutMsg').textContent = done ? 'コピーしました。' : 'コピーできませんでした。「ファイルに保存」を使ってください。';
+  };
+  $id('moveSaveBtn').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([$id('moveCode').value], { type: 'text/plain' }));
+    a.download = '積み上げ問題集_引き継ぎコード.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    $id('moveOutMsg').textContent = 'ファイルに保存しました。';
+  };
+  $id('moveIn').oninput = () => { ready = null; $id('moveAddBtn').style.display = 'none'; $id('moveInMsg').textContent = ''; };
+  $id('moveFile').onchange = async e => { const f = e.target.files[0]; if(f){ $id('moveIn').value = await f.text(); check(); } };
+  $id('moveCheckBtn').onclick = check;
+  $id('moveAddBtn').onclick = () => {
+    if(!ready) return;
+    addMoved(ready);
+    ready = null;
+    $id('moveAddBtn').style.display = 'none';
+    $id('moveInMsg').textContent = '足しました。';
+  };
 }
 
 function diffMeta(d){
@@ -2623,6 +3116,7 @@ function showScreen(name){
     updateMatchCount();   // 正解できた問題が増えているので、進捗カードと件数を更新（2026-09-03追加）
     if(typeof renderGoalCard === 'function') renderGoalCard(); // ホームに戻るたびに今日の目標も更新（演習直後の反映用）
     renderWrongHome();
+    renderMockEntry();
   }
 }
 
@@ -3290,6 +3784,7 @@ document.getElementById('nextBtn').onclick = () => {
 
 async function showResult(){
   showScreen('result');
+  renderMockResult();
   state.results = state.quiz.map((q, i) => {
     const h = state.history[i];
     return h ? {q, correct: h.correct, subject: q.subject, selected: h.selected, order: h.order} : null;
@@ -3321,7 +3816,7 @@ async function showResult(){
     const renderWrongList = () => {
       document.getElementById('wrongList').innerHTML = wrong.map(r => {
         const line = orig => `${r.order.indexOf(orig) + 1}．${rubyize(r.q.choices[orig-1])}`;   // 番号は解いたときの画面の並び
-        return `<div class="wrong-item"><span class="subj">${r.subject}</span><div class="wi-q">${rubyize(r.q.question)}</div><div class="wi-mine"><b>あなたの答え</b>　${line(r.selected)}</div><div class="wi-ans">正答　${line(r.q.answer)}</div>${explanationHtml(r.q, r.order)}${termBtnHtml(r.q)}</div>`;
+        return `<div class="wrong-item"><span class="subj">${r.subject}</span><div class="wi-q">${rubyize(r.q.question)}</div><div class="wi-mine"><b>あなたの答え</b>　${r.selected ? line(r.selected) : '未解答'}</div><div class="wi-ans">正答　${line(r.q.answer)}</div>${explanationHtml(r.q, r.order)}${termBtnHtml(r.q)}</div>`;
       }).join('');
     };
     renderWrongList();
@@ -4028,7 +4523,7 @@ if(rxClearBtnEl){
    キーには「どのお知らせまで見たか」を入れる。次に機能を足したときは
    NEWS_ID を新しい日付に変えれば、また1度だけ出るようになる。            */
 const NEWS_KEY = 'quizAppNewsSeen_v1';
-const NEWS_ID  = '2026-12-30';   // KAIZEN_2026_12_30：改善のお知らせ（前のお知らせを閉じた人にも1回出る）
+const NEWS_ID  = '2026-12-30b';   // KAIZEN_2026_12_30：改善のお知らせ（前のお知らせを閉じた人にも1回出る）
 
 function maybeShowNews(){
   const card = document.getElementById('newsCard');
@@ -4084,6 +4579,7 @@ async function initApp(){
   renderGoalCard();
   renderWrongHome();
   flushPendingQueue();
+  renderMockEntry();
   sendLeftovers();   // 前に途中で閉じた分を送る（KAIZEN）
   const overlay = document.getElementById('loadingOverlay');
   if(!ok){
@@ -4151,6 +4647,7 @@ initApp();
   goalSettings.append($('goalRange').closest('.count-row'));
   dialog.append(goalSettings,$('toggleRuby').closest('.chart-card'));
   const reset=make('details','ui-details','<summary>進捗の管理</summary><p class="hint">正解済みの進捗と暗記カードは、この端末・ブラウザに保存されています。</p>');reset.append($('progActions'),$('progConfirm'));dialog.append(reset);
+  const move=make('details','ui-details','<summary>機種を変えるとき</summary>');move.id='moveBox';move.append($('moveBody'));dialog.append(move);
   workspace.append(dialog); settings.onclick=()=>dialog.showModal();
 
   const form=make('div','ui-form'), startPanel=make('aside','ui-start-panel chart-card','<div class="tab-label">選んだ条件</div><h3>この範囲で演習する</h3><p class="ui-condition"></p>');
@@ -4163,7 +4660,7 @@ initApp();
   form.append(countCard,advanced);
   startPanel.append($('matchN').closest('.matchcount'),$('startBtn'),make('p','hint','選んだ科目・難易度・出題形式は、ホームの「今日の分」にも使われます。'));
   const setupGrid=make('div','ui-setup-grid');setupGrid.append(form,startPanel);
-  setup.prepend(make('div','ui-page-heading','<p>演習</p><h2>解く範囲を選ぼう。</h2><span>何も選ばなければ、すべての科目から出題します。</span>'),setupGrid);
+  setup.prepend(make('div','ui-page-heading','<p>演習</p><h2>解く範囲を選ぼう。</h2><span>何も選ばなければ、すべての科目から出題します。</span>'),$('mockEntry'),setupGrid);
   const partHint=$('partCard').querySelector('.hint');
   const partHelp=make('details','ui-help','<summary>パートについて</summary>');partHint.before(partHelp);partHelp.append(partHint);
   $('goSearchBtn').hidden=true; $('goStatsBtn').hidden=true;
@@ -4183,7 +4680,7 @@ initApp();
   let statsTab='progress', pendingRoute=null;
   const originalShowScreen=showScreen;
   function sync(route){
-    const selected=route==='home'?'home':['wbsetup','wb','wbresult','myterms','cards'].includes(route)?'cards':route==='stats'?'stats':['setup','quiz','result'].includes(route)?'setup':null;
+    const selected=route==='home'?'home':['wbsetup','wb','wbresult','myterms','cards'].includes(route)?'cards':route==='stats'?'stats':['setup','quiz','result','mockstart','mock'].includes(route)?'setup':null;
     for(const b of nav.children){const on=b.dataset.route===selected;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
     (route==='stats'?statsProgress:homeProgress).append(progress);
     rubyProxy.checked=$('toggleRuby').checked;
