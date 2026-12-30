@@ -374,6 +374,21 @@ details.prog-break[open]>summary::before{content:"\25BE";}
   background:#fff;border:1px solid var(--line);
   border-radius:var(--r-sm);padding:11px 13px;margin-bottom:8px;font-size:12.5px;line-height:1.6;
 }
+/* KAIZEN_2026_12_30 */
+.ui-shell #answerBtn:disabled{background:#D5DDE6;color:#4F5F70;}
+.exit-box{flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin:4px 0 14px;}
+.exit-box b{font-size:15px;}
+.exit-box p{margin:0 0 4px;font-size:13px;color:var(--muted);line-height:1.7;}
+.exit-box .btn{margin-top:0;}
+.wrong-item .wi-q{margin:4px 0;line-height:1.9;}
+.wrong-item .wi-mine{color:var(--danger);line-height:1.9;}
+.wrong-item .wi-ans{color:var(--good);line-height:1.9;font-weight:700;}
+.kw-solve{flex-shrink:0;min-height:36px;padding:4px 14px;border:none;border-radius:var(--r-pill);background:#005A9C;color:#fff;font:inherit;font-weight:700;cursor:pointer;}
+.kw-solve:hover{background:#00477C;}
+@media(max-width:600px){.kw-weak-row .bar-track{display:none;}}
+.ui-shell #wrongHomeCard{grid-column:1/-1;margin:0 0 18px;}
+@media(max-width:760px){.ui-shell .ui-home-grid #wrongHomeCard{order:1;margin:0;}.ui-home-grid .ui-home-progress{order:2;}}
+.goal-range-btn{background:none;border:none;padding:4px 0;margin-left:6px;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;}
 .wrong-item .subj{color:var(--muted);font-weight:700;font-size:11px;}
 
 footer.tip{font-size:11px;color:var(--muted2);text-align:center;margin-top:24px;line-height:1.7;}
@@ -699,10 +714,11 @@ body{background:#f1f4f8;font-family:'Noto Sans JP',sans-serif;font-size:15px}
         </button>
       </div>
       <ul class="news-list">
-        <li><b>「難問」が784問ふえました。</b>本試験と同じ言葉と形で問う問題（384問）と、制度・統計・からだのしくみなどを一歩深く問う問題（400問）です。演習の「難易度」で「難問」を選んでください。</li>
-        <li><b>まずは「応用」に慣れてから</b>挑戦するのがおすすめです。総合問題は、同じ事例の3問が続けて出ます。</li>
+        <li><b>「今日の分」が、全科目から出るようになりました。</b>本試験と同じくらいの割合で科目がまざります。選んだ難易度も効きます。</li>
+        <li><b>間違えた問題を、あとで解き直せます。</b>ホームの「間違えた問題」から始めてください。これから間違えた問題がたまります。</li>
+        <li><b>途中でやめても、解いた分が記録されます。</b></li>
       </ul>
-      <div class="news-note">「難問」が0問のときは、1〜2分待つと新しい問題が届きます。これまでの記録はそのまま残っています。</div>
+      <div class="news-note">これまでの記録はそのまま残っています。</div>
     </div>
 
     <!-- カルテ処方箋モード（QR ?name=&kw= から開いたときだけ表示） -->
@@ -728,6 +744,13 @@ body{background:#f1f4f8;font-family:'Noto Sans JP',sans-serif;font-size:15px}
         <div class="count-num" id="goalRangeNum">17問</div>
       </div>
       <div class="hint" id="quickScopeNote"></div>
+    </div>
+
+    <div class="chart-card" id="wrongHomeCard" style="display:none;">
+      <div class="tab-label">復習</div>
+      <h3>間違えた問題　<span id="wrongHomeNum">0</span>問</h3>
+      <div class="hint" style="margin-top:0;margin-bottom:12px;">正解すると、この一覧から外れます。</div>
+      <button type="button" class="btn btn-secondary" id="wrongHomeBtn" style="margin-top:0;"></button>
     </div>
 
     <div class="section-head">演習（問題を解く）</div>
@@ -810,7 +833,7 @@ body{background:#f1f4f8;font-family:'Noto Sans JP',sans-serif;font-size:15px}
         <button type="button" class="prog-reset" id="progResetBtn">進捗をリセットする</button>
       </div>
       <div class="prog-confirm" id="progConfirm" style="display:none;">
-        <span>正解の記録をすべて消します。よろしいですか？</span>
+        <span>正解の記録と、間違えた問題の一覧をすべて消します。よろしいですか？</span>
         <button type="button" class="yes" id="progResetYes">消す</button>
         <button type="button" class="no" id="progResetNo">やめる</button>
       </div>
@@ -915,12 +938,13 @@ body{background:#f1f4f8;font-family:'Noto Sans JP',sans-serif;font-size:15px}
   <section class="screen" id="screen-quiz">
     <div class="quiz-head">
       <button id="homeFromQuizBtn" style="background:none;border:none;color:var(--teal);font-size:12.5px;font-weight:700;padding:0;cursor:pointer;text-decoration:underline;"><svg class="ic" style="width:1em;height:1em;vertical-align:-.17em;margin-right:3px;"><use href="#i-chevL"/></svg>ホームに戻る</button>
-      <div id="homeConfirmRow" style="display:none;align-items:center;gap:8px;font-size:12px;">
-        <span style="color:var(--danger);">進行状況が失われます。</span>
-        <button id="homeConfirmYes" style="background:var(--danger);color:#fff;border:none;border-radius:var(--r-sm);padding:4px 10px;font-size:11.5px;cursor:pointer;">戻る</button>
-        <button id="homeConfirmNo" style="background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 10px;font-size:11.5px;cursor:pointer;">やめる</button>
-      </div>
       <div class="progress-text" id="liveScore">正解 0</div>
+    </div>
+    <div id="homeConfirmRow" class="exit-box" style="display:none;">
+      <b id="homeConfirmText"></b>
+      <p id="homeConfirmRest"></p>
+      <button type="button" class="btn btn-primary" id="homeConfirmYes">記録して戻る</button>
+      <button type="button" class="btn btn-secondary" id="homeConfirmNo">演習を続ける</button>
     </div>
     <div class="progress-text" id="progressText" style="margin-bottom:8px;">問1 / 10</div>
     <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
@@ -1277,6 +1301,7 @@ function applyRefreshedQuestions_(list){
     renderWordbookHome();
     renderQuickScopeNote();
     renderGoalCard();
+    renderWrongHome();
     if(ALL_Q.length > before) showRefreshedNotice_(ALL_Q.length - before);
   }catch(e){ /* 反映に失敗しても、控えは保存済みなので次に開いたときに出る */ }
 }
@@ -2264,6 +2289,9 @@ document.getElementById('progResetNo').onclick = () => {
 document.getElementById('progResetYes').onclick = () => {
   SOLVED = new Set();
   saveSolved();
+  WRONG = {};
+  saveWrong();
+  renderWrongHome();
   document.getElementById('progConfirm').style.display = 'none';
   document.getElementById('progActions').style.display = 'flex';
   updateMatchCount();
@@ -2317,8 +2345,156 @@ function sortByCourse(list){
     const sa = (a.subject in SUBJECT_ORDER) ? SUBJECT_ORDER[a.subject] : 99;
     const sb = (b.subject in SUBJECT_ORDER) ? SUBJECT_ORDER[b.subject] : 99;
     if(sa !== sb) return sa - sb;
+    const la = qLevel(a), lb = qLevel(b);   // KAIZEN：番号の文字順だと上級が先に来るため
+    if(la !== lb) return la - lb;
     return String(a.id).localeCompare(String(b.id), 'ja');
   });
+}
+
+/* ============ KAIZEN_2026_12_30：間違えた問題の一覧（端末内） ============
+   { 問題ID: { n: 間違えた回数, at: 最後に間違えた時刻 } }。1回正解したら外す。 */
+const WRONG_KEY = 'quizAppWrongIds_v1';
+const REVIEW_MAX = 10;   // 解き直し・苦手キーワードで1回に出す問数
+let WRONG = {};
+function loadWrong(){
+  try{
+    const o = JSON.parse(localStorage.getItem(WRONG_KEY) || '{}');
+    WRONG = (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }catch(e){ WRONG = {}; }
+}
+function saveWrong(){
+  try{ localStorage.setItem(WRONG_KEY, JSON.stringify(WRONG)); }catch(e){}
+}
+function noteAnswer(id, correct){
+  if(!id) return;
+  if(correct){ if(!WRONG[id]) return; delete WRONG[id]; }
+  else WRONG[id] = { n: ((WRONG[id] && WRONG[id].n) || 0) + 1, at: Date.now() };
+  saveWrong();
+}
+// まとまり（事例は1つ）を前から順に、n問に収まるだけ取る
+function takeUnits(units, n){
+  const out = [];
+  for(const u of units){
+    if(out.length >= n) break;
+    if(out.length + u.length <= n || out.length === 0) out.push(...u);
+  }
+  return out;
+}
+function pickWrong(){
+  const at = u => Math.min(...u.filter(q => WRONG[q.id]).map(q => WRONG[q.id].at || 0));
+  const units = buildSogoUnits(ALL_Q).filter(u => u.some(q => WRONG[q.id]));
+  return takeUnits(units.sort((a, b) => at(a) - at(b)), REVIEW_MAX);
+}
+function renderWrongHome(){
+  const card = document.getElementById('wrongHomeCard');
+  if(!card) return;
+  const total = ALL_Q.filter(q => WRONG[q.id]).length;   // いま配信していない問題は数えない
+  card.style.display = total ? 'block' : 'none';
+  if(!total) return;
+  document.getElementById('wrongHomeNum').textContent = total;
+  document.getElementById('wrongHomeBtn').textContent = '間違えた問題を解き直す（' + pickWrong().length + '問）';
+}
+document.getElementById('wrongHomeBtn').onclick = () => startQuiz_(pickWrong());
+
+// 苦手キーワードから解く。まだ正解していない問題を先に、足りなければ正解済みで埋める。絞り込みの選択は変えない
+function keywordPool(kw){
+  const words = String(kw).split('/').map(t => t.trim()).filter(Boolean);
+  return ALL_Q.filter(q => (q.keywords || []).some(k => words.includes(k)));
+}
+function pickByKeyword(kw){
+  const units = buildSogoUnits(sortByCourse(keywordPool(kw)));
+  const open = u => u.some(q => !SOLVED.has(q.id));
+  return takeUnits(units.filter(open).concat(units.filter(u => !open(u))), REVIEW_MAX);
+}
+
+/* ---- 「今日の分」：本試験の科目配分で全科目から選ぶ ----
+   科目の重みは本試験125問の問題数。難易度「すべて」のときは 基本5：応用3：難問2 でまぜる。
+   割合を変えるときは、この2つの数字だけ直せばよい。 */
+const EXAM_WEIGHTS = {"人間の尊厳と自立":2,"介護の基本":10,"社会の理解":12,"人間関係とコミュニケーション":4,"コミュニケーション技術":6,"生活支援技術":26,"こころとからだのしくみ":12,"発達と老化の理解":8,"認知症の理解":10,"障害の理解":10,"医療的ケア":5,"介護過程":8,"総合問題":12};
+const DAILY_LEVEL_MIX = { 1: 5, 2: 3, 3: 2 };
+function weightedPick(keys, weightOf){
+  let r = Math.random() * keys.reduce((a, k) => a + weightOf(k), 0);
+  for(const k of keys){ r -= weightOf(k); if(r < 0) return k; }
+  return keys[keys.length - 1];
+}
+function pickDaily(pool, n){
+  let units = buildSogoUnits(pool);
+  if(state.unsolvedOnly){
+    const rest = units.filter(u => u.some(q => !SOLVED.has(q.id)));
+    if(rest.length) units = rest;
+  }
+  if(state.ordered){
+    const pos = new Map(sortByCourse(units.map(u => u[0])).map((q, i) => [q, i]));
+    units = units.slice().sort((a, b) => pos.get(a[0]) - pos.get(b[0]));
+  } else units = shuffleArr(units);
+
+  const bySub = {};   // 科目 → 難易度 → まとまりの列
+  units.forEach(u => {
+    const byLv = bySub[u[0].subject] || (bySub[u[0].subject] = {});
+    const lv = qLevel(u[0]);
+    (byLv[lv] || (byLv[lv] = [])).push(u);
+  });
+  const W = s => EXAM_WEIGHTS[s] || 1;
+  const picked = [];
+  let size = 0;
+  const fits = (s, lv) => bySub[s][lv].some(u => size + u.length <= n);
+  const hasRoom = s => Object.keys(bySub[s]).some(lv => fits(s, lv));
+  function takeOne(s){
+    const lvs = Object.keys(bySub[s]).filter(lv => fits(s, lv));
+    if(!lvs.length) return false;
+    const list = bySub[s][weightedPick(lvs, lv => DAILY_LEVEL_MIX[lv] || 1)];
+    const u = list.splice(list.findIndex(x => size + x.length <= n), 1)[0];
+    picked.push(u); size += u.length;
+    return true;
+  }
+
+  const subs = Object.keys(bySub);
+  const totalW = subs.reduce((a, s) => a + W(s), 0);
+  // ① 事例のある科目（総合問題・介護過程）：1まとまりの平均の問数で割って、まとまりの数を先に決める
+  const avg = {};
+  subs.forEach(s => {
+    // 難易度のまぜ方の割合で平均する（難易度によって、事例の問題と1問ずつの問題の比がちがうため）
+    let w = 0, sum = 0;
+    Object.keys(bySub[s]).forEach(lv => {
+      const us = bySub[s][lv], m = DAILY_LEVEL_MIX[lv] || 1;
+      w += m; sum += m * us.reduce((a, u) => a + u.length, 0) / us.length;
+    });
+    avg[s] = sum / w;
+  });
+  subs.filter(s => avg[s] > 1).forEach(s => {
+    for(let c = Math.floor(n * W(s) / totalW / avg[s] + Math.random()); c > 0; c--) if(!takeOne(s)) break;
+  });
+  // ② ほかの科目：残りの問数を重みどおりに等間隔のくじで配る（日をならすと配分どおりになる）
+  const singles = shuffleArr(subs.filter(s => avg[s] === 1));
+  const left = n - size, w1 = singles.reduce((a, s) => a + W(s), 0), start = Math.random();
+  let acc = 0;
+  singles.forEach(s => {
+    const from = acc; acc += left * W(s) / w1;
+    for(let c = Math.ceil(acc - start - 1e-9) - Math.ceil(from - start - 1e-9); c > 0; c--) if(!takeOne(s)) break;
+  });
+  // ③ 足りない分は、まだ問題のある科目から埋める
+  while(size < n){
+    const can = subs.filter(hasRoom);
+    if(!can.length) break;
+    takeOne(weightedPick(can, W));
+  }
+  const so = u => (u[0].subject in SUBJECT_ORDER) ? SUBJECT_ORDER[u[0].subject] : 99;
+  return picked.sort((a, b) => so(a) - so(b)).flat();
+}
+
+// 演習を始める共通の入口
+function startQuiz_(list){
+  if(!list.length) return;
+  state.quiz = list;
+  state.idx = 0;
+  state.correct = 0;
+  state.results = [];
+  state.history = new Array(list.length).fill(null);
+  state.runId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  state.runWritten = false;
+  state.sentIdx = new Set();
+  showScreen('quiz');
+  renderQuestion();
 }
 
 function diffMeta(d){
@@ -2432,14 +2608,7 @@ function startFilteredQuiz(){
   if(pool.length === 0) return;
   state.pool = pool;
   const n = Math.min(state.count, pool.length);
-  state.quiz = pickQuestions(pool, n);
-  if(state.quiz.length === 0) return;
-  state.idx = 0;
-  state.correct = 0;
-  state.results = [];
-  state.history = new Array(state.quiz.length).fill(null);
-  showScreen('quiz');
-  renderQuestion();
+  startQuiz_(pickQuestions(pool, n));
 }
 document.getElementById('startBtn').onclick = startFilteredQuiz;
 // カルテ処方箋バナー内の「この弱点範囲で演習を始める」ボタン（下までスクロールせず即開始）
@@ -2453,6 +2622,7 @@ function showScreen(name){
     renderWordbookHome(); // ホームに戻るたびに暗記カードの進み具合を更新
     updateMatchCount();   // 正解できた問題が増えているので、進捗カードと件数を更新（2026-09-03追加）
     if(typeof renderGoalCard === 'function') renderGoalCard(); // ホームに戻るたびに今日の目標も更新（演習直後の反映用）
+    renderWrongHome();
   }
 }
 
@@ -2598,11 +2768,12 @@ function renderQuestion(){
   { const lb = sogoLabel(q); document.getElementById('qSubject').textContent = lb ? q.subject + '　' + lb : q.subject; }
   document.getElementById('feedbackArea').innerHTML = '';
 
-  document.getElementById('answerBtn').textContent = '解答する';
+  state.selectedOrig = null;   // KAIZEN：前の問で選んだ番号を残さない
+  document.getElementById('answerBtn').textContent = '選択肢を選んでください';
   document.getElementById('backBtn').style.display = state.idx > 0 ? 'block' : 'none';
   document.getElementById('answerBtn').style.display = entry ? 'none' : 'block';
   document.getElementById('nextBtn').style.display = entry ? 'block' : 'none';
-  document.getElementById('answerBtn').disabled = false;
+  document.getElementById('answerBtn').disabled = true;
 
   const choiceArea = document.getElementById('choiceArea');
   choiceArea.style.display = 'none';
@@ -2634,6 +2805,8 @@ function renderQuestion(){
           document.querySelectorAll('.choice').forEach(c=>c.classList.remove('selected'));
           div.classList.add('selected');
           state.selectedOrig = origIdx;
+          document.getElementById('answerBtn').textContent = '解答する';
+          document.getElementById('answerBtn').disabled = false;
         };
         const xEl = div.querySelector('.choice-x');
         if(xEl){
@@ -3038,7 +3211,7 @@ function showFeedback(q, gotCorrect, isReview, blankWord){
 
 
 document.getElementById('answerBtn').onclick = () => {
-  if(state.answered) return;
+  if(state.answered || !state.selectedOrig) return;
   const q = state.quiz[state.idx];
 
   state.answered = true;
@@ -3059,7 +3232,9 @@ document.getElementById('answerBtn').onclick = () => {
     // 解答したら「これは違う」の×は役目を終える。正誤の色分けを主役にする（2026-09-03追加）
     document.querySelectorAll('.choice.ruled').forEach(c => c.classList.remove('ruled'));
     if(gotCorrect) markSolved(q.id);   // 正解した問題だけ進捗に入れる（通信なし）
+    noteAnswer(q.id, gotCorrect);
     recordResult(q, gotCorrect, selected, state.currentChoiceOrder);
+    writeInProgress();
     showFeedback(q, gotCorrect, false);
   }
 };
@@ -3072,8 +3247,13 @@ function recordResult(q, correct, selected, order, userText){
 document.getElementById('homeFromQuizBtn').onclick = () => {
   const answeredCount = state.history.filter(Boolean).length;
   if(answeredCount > 0){
+    const rest = state.quiz.length - answeredCount;
+    document.getElementById('homeConfirmText').textContent = 'ここまでの' + answeredCount + '問を記録して戻ります。';
+    document.getElementById('homeConfirmRest').textContent = rest ? '残りの' + rest + '問は、またあとで出ることがあります。' : '';
     document.getElementById('homeFromQuizBtn').style.display = 'none';
-    document.getElementById('homeConfirmRow').style.display = 'flex';
+    const box = document.getElementById('homeConfirmRow');
+    box.style.display = 'flex';
+    box.scrollIntoView({ block: 'center' });   // 画面の下のメニューから押したときも見えるように
   } else {
     showScreen('setup');
   }
@@ -3082,6 +3262,7 @@ document.getElementById('homeFromQuizBtn').onclick = () => {
 document.getElementById('homeConfirmYes').onclick = () => {
   document.getElementById('homeConfirmRow').style.display = 'none';
   document.getElementById('homeFromQuizBtn').style.display = 'block';
+  finishRun_();   // 送信を待たずに戻る。送り終わると「今日」の数を描き直す
   showScreen('setup');
 };
 
@@ -3111,7 +3292,7 @@ async function showResult(){
   showScreen('result');
   state.results = state.quiz.map((q, i) => {
     const h = state.history[i];
-    return h ? {q, correct: h.correct, subject: q.subject} : null;
+    return h ? {q, correct: h.correct, subject: q.subject, selected: h.selected, order: h.order} : null;
   }).filter(Boolean);
   const total = state.results.length;
   const correctN = state.results.filter(r=>r.correct).length;
@@ -3119,17 +3300,10 @@ async function showResult(){
   document.getElementById('resultPct').textContent = total? Math.round(correctN/total*100)+'%' : '0%';
 
   const bySubj = {};
-  const bySubjDiff = {}; // key: `${subject}|${difficulty}` -> {c,t}
   state.results.forEach(r => {
     bySubj[r.subject] = bySubj[r.subject] || {c:0,t:0};
     bySubj[r.subject].t++;
     if(r.correct) bySubj[r.subject].c++;
-
-    const diff = r.q.difficulty || 2;
-    const key = r.subject + '|' + diff;
-    bySubjDiff[key] = bySubjDiff[key] || {c:0,t:0};
-    bySubjDiff[key].t++;
-    if(r.correct) bySubjDiff[key].c++;
   });
   const barsEl = document.getElementById('resultBars');
   barsEl.innerHTML = Object.keys(bySubj).map(s => {
@@ -3146,7 +3320,8 @@ async function showResult(){
     retryBtn.style.display = 'block';
     const renderWrongList = () => {
       document.getElementById('wrongList').innerHTML = wrong.map(r => {
-        return `<div class="wrong-item"><span class="subj">${r.subject}</span><br>${r.q.question}<br><b style="color:var(--good);">正答：${r.q.choices[r.q.answer-1]}</b>${explanationHtml(r.q)}${termBtnHtml(r.q)}</div>`;
+        const line = orig => `${r.order.indexOf(orig) + 1}．${rubyize(r.q.choices[orig-1])}`;   // 番号は解いたときの画面の並び
+        return `<div class="wrong-item"><span class="subj">${r.subject}</span><div class="wi-q">${rubyize(r.q.question)}</div><div class="wi-mine"><b>あなたの答え</b>　${line(r.selected)}</div><div class="wi-ans">正答　${line(r.q.answer)}</div>${explanationHtml(r.q, r.order)}${termBtnHtml(r.q)}</div>`;
       }).join('');
     };
     renderWrongList();
@@ -3168,11 +3343,7 @@ async function showResult(){
         : `すでに全部登録済みです（マイカード：${loadMyTerms().length}枚）`;
     };
     retryBtn.onclick = () => {
-      state.quiz = wrong.map(r=>r.q);
-      state.idx = 0; state.correct = 0; state.results = [];
-      state.history = new Array(state.quiz.length).fill(null);
-      showScreen('quiz');
-      renderQuestion();
+      startQuiz_(wrong.map(r=>r.q));
     };
   } else {
     wrongCard.style.display = 'none';
@@ -3180,14 +3351,105 @@ async function showResult(){
     document.getElementById('bulkAddWrongBtn').style.display = 'none';
   }
 
-  await saveSessionToHistory({
-    date: new Date().toISOString(),
-    total,
-    correct: correctN,
-    bySubject: bySubj,
-    bySubjectDiff: bySubjDiff,
-    wrongKeywords: wrong.flatMap(r => r.q.keywords || [])
+  await finishRun_();
+}
+
+/* ============ KAIZEN_2026_12_30：途中でやめた分も記録する ============
+   解答のたびに途中経過を端末に書く（通信なし）。戻る・結果へ進むで送ったら消す。
+   アプリを閉じたときは消えずに残るので、次に開いたときに送る。
+   { runId: { tab, sid, updatedAt, sending, session } } */
+const INPROGRESS_KEY = 'quizAppInProgress_v1';
+const INPROGRESS_WAIT_MS = 30 * 60 * 1000;   // 別のタブで解いている途中かもしれないので待つ時間
+const TAB_ID = (() => {
+  const make = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  try{
+    const id = sessionStorage.getItem('quizAppTabId_v1') || make();
+    sessionStorage.setItem('quizAppTabId_v1', id);
+    return id;
+  }catch(e){ return make(); }
+})();
+function readInProgress(){
+  try{
+    const o = JSON.parse(localStorage.getItem(INPROGRESS_KEY) || '{}');
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }catch(e){ return {}; }
+}
+function saveInProgress(o){
+  try{
+    if(Object.keys(o).length) localStorage.setItem(INPROGRESS_KEY, JSON.stringify(o));
+    else localStorage.removeItem(INPROGRESS_KEY);
+  }catch(e){}
+}
+function removeInProgress(runId){ const o = readInProgress(); delete o[runId]; saveInProgress(o); }
+
+// いまの演習で、まだ送っていない解答を1回分の記録にまとめる。無ければ null
+function currentSession_(){
+  // 長く置いていた間に別のタブが途中経過を送り終えていたら、その分は二重に数えない
+  if(state.runWritten && !readInProgress()[state.runId]) state.sentIdx = new Set(state.writtenIdx);
+  const bySubject = {}, bySubjectDiff = {}, wrongKeywords = [];
+  let total = 0, correct = 0;
+  state.quiz.forEach((q, i) => {
+    const h = state.history[i];
+    if(!h || state.sentIdx.has(i)) return;
+    const c = h.correct ? 1 : 0;
+    const key = q.subject + '|' + (q.difficulty || 2);
+    [[bySubject, q.subject], [bySubjectDiff, key]].forEach(([o, k]) => {
+      o[k] = o[k] || {c:0,t:0};
+      o[k].t++; o[k].c += c;
+    });
+    total++; correct += c;
+    if(!c) wrongKeywords.push(...(q.keywords || []));
   });
+  return total ? { date: new Date().toISOString(), total, correct, bySubject, bySubjectDiff, wrongKeywords } : null;
+}
+function writeInProgress(sending){
+  const session = currentSession_();
+  if(!session) return null;
+  const o = readInProgress();
+  o[state.runId] = { tab: TAB_ID, sid: getStudentId(), updatedAt: Date.now(), sending: !!sending, session };
+  saveInProgress(o);
+  state.writtenIdx = state.history.map((h, i) => h ? i : -1).filter(i => i >= 0);
+  state.runWritten = !!readInProgress()[state.runId];   // 端末に書けなかったときは false のまま
+  return session;
+}
+async function finishRun_(){
+  const runId = state.runId;
+  const session = writeInProgress(true);
+  state.runWritten = false;
+  if(!session) return;
+  await saveSessionToHistory(session);   // 送れなければ未送信の列に入る
+  removeInProgress(runId);
+  renderGoalCard();
+}
+// 前に閉じたときの途中経過を送る。送れなければ残して、次に開いたときにまた試す
+async function sendLeftovers(){
+  const all = readInProgress();
+  for(const runId of Object.keys(all)){
+    const p = all[runId];
+    if(!p || !p.session || !p.sid){ removeInProgress(runId); continue; }
+    if(runId === state.runId) continue;
+    const wait = INPROGRESS_WAIT_MS - (Date.now() - p.updatedAt);
+    if(p.tab !== TAB_ID && wait > 0){ setTimeout(sendLeftovers, wait + 1000); continue; }
+    try{
+      let done = false;
+      if(p.sending){   // 送っている最中に閉じた分は、もう届いていないかを先に見る
+        const res = await fetch(GAS_API_URL + '?studentId=' + encodeURIComponent(p.sid));
+        const data = await res.json();
+        if(!data.ok) throw new Error('history');
+        const t = new Date(p.session.date).getTime();
+        done = data.history.some(h => new Date(h.date).getTime() === t && Number(h.total) === p.session.total);
+      }
+      if(!readInProgress()[runId]) continue;   // ほかのタブが先に送った
+      if(!done){
+        const res = await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ studentId: p.sid, session: p.session }) });
+        const data = await res.json();
+        if(!data.ok) throw new Error('save');
+        appendHistoryCache(p.sid, p.session);
+      }
+      removeInProgress(runId);
+      renderGoalCard();
+    }catch(e){ /* 残しておく */ }
+  }
 }
 
 document.getElementById('backToSetupBtn').onclick = () => {
@@ -3532,8 +3794,9 @@ async function renderStatsScreen(){
     weakEl.innerHTML = kwSorted.map((k, i) => {
       const cnt = kwCount[k];
       const pct = Math.round(cnt/maxCnt*100);
-      return `<div class="kw-weak-row"><div class="rank">${i+1}</div><div class="name">${k}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><div class="cnt">${cnt}回</div></div>`;
+      return `<div class="kw-weak-row"><div class="rank">${i+1}</div><div class="name">${k}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><div class="cnt">${cnt}回</div>${keywordPool(k).length ? `<button type="button" class="kw-solve" data-k="${escHtml(k)}" aria-label="${escHtml(k)}の問題を解く">解く</button>` : ''}</div>`;
     }).join('');
+    weakEl.querySelectorAll('.kw-solve').forEach(b => { b.onclick = () => startQuiz_(pickByKeyword(b.dataset.k)); });
   }
 }
 
@@ -3673,24 +3936,13 @@ function renderQuickScopeNote(){
     el.innerHTML = '目標問数はスライダーで変更できます。<b>いまは下の絞り込み（' + escHtml(parts.join('／')) +
       '）の範囲から出題されます。</b>全体から出したいときは、下の絞り込みを解除してください。';
   } else {
-    el.textContent = '目標問数はスライダーでいつでも変更できます。いまは絞り込みがないので全体からランダムに出題します（下の設定で科目やキーワードを選ぶと、この「今日の分」もその範囲から出ます）。';
+    el.textContent = '目標問数はスライダーでいつでも変更できます。いまは絞り込みがないので全科目から本試験の配分で出題します（下の設定で科目やキーワードを選ぶと、この「今日の分」もその範囲から出ます）。';
   }
 }
 
 document.getElementById('quickStartBtn').onclick = () => {
-  const pool = quickStartHasFilter()
-    ? getFilteredPool()
-    : ALL_Q.slice();
-  if(pool.length === 0) return;
-  const n = Math.min(getDailyGoal(), pool.length);
-  state.quiz = pickQuestions(pool, n);   // 「今日の分」も未正解・順番の設定に従う（2026-09-03）
-  if(state.quiz.length === 0) return;
-  state.idx = 0;
-  state.correct = 0;
-  state.results = [];
-  state.history = new Array(state.quiz.length).fill(null);
-  showScreen('quiz');
-  renderQuestion();
+  // KAIZEN：難易度だけを選んだときも効くように、いつも演習と同じ絞り込みを通す
+  startQuiz_(pickDaily(getFilteredPool(), getDailyGoal()));
 };
 
 /* ============ カルテ処方箋モード（QR ?name=&kw= の受け側） ============ */
@@ -3776,7 +4028,7 @@ if(rxClearBtnEl){
    キーには「どのお知らせまで見たか」を入れる。次に機能を足したときは
    NEWS_ID を新しい日付に変えれば、また1度だけ出るようになる。            */
 const NEWS_KEY = 'quizAppNewsSeen_v1';
-const NEWS_ID  = '2026-11-30';   // NANMON_PATCH：難問のお知らせ（前のお知らせを閉じた人にも1回出る）
+const NEWS_ID  = '2026-12-30';   // KAIZEN_2026_12_30：改善のお知らせ（前のお知らせを閉じた人にも1回出る）
 
 function maybeShowNews(){
   const card = document.getElementById('newsCard');
@@ -3810,6 +4062,7 @@ async function initApp(){
   document.body.classList.toggle('ruby-off', !rubyOn);
   const toggleRubyEl = document.getElementById('toggleRuby');
   if(toggleRubyEl) toggleRubyEl.checked = rubyOn;
+  loadWrong();    // 間違えた問題の一覧（KAIZEN）
   loadSolved();   // 正解できた問題の記録を端末から読む（2026-09-03追加）
   // 問題バンクと「みんなのメモ」「ふりがな辞書」を並行して読み込む（失敗してもアプリ本体は止めない）
   const [ok] = await Promise.all([loadQuestionBank(), loadNotes(), loadRubyDict()]);
@@ -3829,7 +4082,9 @@ async function initApp(){
   renderQuickScopeNote();
   ensureStudentId(rx ? rx.name : '');          // nameがあれば記録名入力欄にプリフィル
   renderGoalCard();
+  renderWrongHome();
   flushPendingQueue();
+  sendLeftovers();   // 前に途中で閉じた分を送る（KAIZEN）
   const overlay = document.getElementById('loadingOverlay');
   if(!ok){
     document.getElementById('loadingMessage').style.display = 'none';
@@ -3882,7 +4137,7 @@ initApp();
   const grid=make('div','ui-home-grid'), goal=$('goalCard'), progress=$('progCard');
   $('quickScopeNote').hidden=true;
   const goalNote=make('p','ui-goal-note');goal.append(goalNote);
-  const homeProgress=make('div','ui-home-progress'); homeProgress.append(progress); grid.append(goal,homeProgress); home.append(grid);
+  const homeProgress=make('div','ui-home-progress'); homeProgress.append(progress); grid.append(goal,homeProgress,$('wrongHomeCard')); home.append(grid);
   const shortcuts=make('div','ui-shortcuts');
   for(const [route,title,desc,i] of [['setup','科目を選んで解く','科目・パート・問題数を選んで練習する','clip'],['cards','暗記カードで覚える','用語とポイントをめくって、思い出す','cards']]){
     const b=make('button',`ui-shortcut ${route==='cards'?'ui-coral':''}`,`${icon(i)}<span><b>${title}</b><small>${desc}</small></span><span aria-hidden="true">→</span>`); b.type='button';b.onclick=()=>navigate(route);shortcuts.append(b);
@@ -3906,7 +4161,7 @@ initApp();
   form.append($('partCard'),$('subjectChips').closest('.chart-card'));
   if($('diffCard'))form.append($('diffCard'));
   form.append(countCard,advanced);
-  startPanel.append($('matchN').closest('.matchcount'),$('startBtn'),make('p','hint','選んだ科目や出題形式は、ホームの「今日の分」にも使われます。'));
+  startPanel.append($('matchN').closest('.matchcount'),$('startBtn'),make('p','hint','選んだ科目・難易度・出題形式は、ホームの「今日の分」にも使われます。'));
   const setupGrid=make('div','ui-setup-grid');setupGrid.append(form,startPanel);
   setup.prepend(make('div','ui-page-heading','<p>演習</p><h2>解く範囲を選ぼう。</h2><span>何も選ばなければ、すべての科目から出題します。</span>'),setupGrid);
   const partHint=$('partCard').querySelector('.hint');
@@ -3963,7 +4218,13 @@ initApp();
     const keywords=[...$('kwSelected').children].map(n=>n.textContent.trim());
     const text=[subjects.length?subjects.join('・'):'全科目',keywords.length?'キーワード：'+keywords.join('、'):'', $('countNum').textContent].filter(Boolean).join(' ／ ');
     startPanel.querySelector('.ui-condition').textContent=text;
-    goalNote.textContent=(subjects.length||keywords.length?'演習で選んだ範囲から出題します。':'全科目からランダムに出題します。')+'目標の問題数は右上の「設定」で変えられます。';
+    const picked=[...state.selectedSubjects], level=DIFF_DEFS.find(d=>d.v===state.difficulty);
+    const range=[picked.length===0?'全科目':picked.length===1?picked[0]:picked.length+'科目',
+      state.difficulty==='all'?'すべての難易度':level.label, state.selectedKeywords.size?'選んだキーワード':''].filter(Boolean).join('・');
+    goalNote.textContent=!ALL_Q.length?'':getFilteredPool().length
+      ? range+(picked.length===1?'から出します。':'から、本試験の配分で出します。')
+      : range+'に合う問題がありません。';
+    const change=make('button','goal-range-btn','範囲を変える');change.type='button';change.onclick=()=>navigate('setup');goalNote.append(change);
   }
   new MutationObserver(updateCondition).observe($('matchN'),{childList:true,characterData:true,subtree:true});
   document.addEventListener('input',updateCondition);
